@@ -7,8 +7,9 @@ class EmployeeManager:
     yearly_bonus = 100
     leader_bonus_per_member = 200
 
-    def __init__(self, relations_manager: RelationsManager):
+    def __init__(self, relations_manager: RelationsManager, email_sender=None):
         self.relations_manager = relations_manager
+        self.email_sender = email_sender or ConsoleEmailSender()
 
     def calculate_salary(self, employee: Employee) -> int:
         salary = employee.base_salary
@@ -25,9 +26,14 @@ class EmployeeManager:
 
     def calculate_salary_and_send_email(self, employee: Employee) -> None:
         salary = self.calculate_salary(employee)
+        message = f"your salary: {salary} has been transferred to you."
 
-        print(f"{employee.first_name} {employee.last_name} your salary: {salary} has been transferred to you.")
-        pass
+        self.email_sender.send(f"{employee.first_name} {employee.last_name}", message)
+
+
+class ConsoleEmailSender:
+    def send(self, name: str, message: str) -> None:
+        print(f"{name} {message}")
 
 
 if __name__ == '__main__':
